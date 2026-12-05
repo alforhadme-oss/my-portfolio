@@ -1,10 +1,14 @@
-﻿import { client } from '@/sanity/lib/client'
+import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
+import { isSanityConfigured } from '@/sanity/env'
 import { ContactForm } from './ContactForm'
 
 export const revalidate = 0
 
-async function getPortfolioData() {
+async function getPortfolioData(): Promise<Record<string, any>> {
+  // Without Sanity credentials, render the built-in placeholder content.
+  if (!isSanityConfigured) return {}
+
   const query = `{
     "profile": *[_type == "profile"][0],
     "stats": *[_type == "stat"] | order(_createdAt asc),
@@ -17,7 +21,12 @@ async function getPortfolioData() {
     "testimonials": *[_type == "testimonial"] | order(_createdAt desc),
     "socials": *[_type == "social"] | order(_createdAt asc)
   }`
-  return await client.fetch(query)
+  try {
+    return (await client.fetch(query)) ?? {}
+  } catch (err) {
+    console.error('Failed to fetch portfolio data from Sanity', err)
+    return {}
+  }
 }
 
 export default async function HomePage() {

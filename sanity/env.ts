@@ -1,20 +1,24 @@
 export const apiVersion =
   process.env.NEXT_PUBLIC_SANITY_API_VERSION || '2026-12-05'
 
-export const dataset = assertValue(
-  process.env.NEXT_PUBLIC_SANITY_DATASET,
-  'Missing environment variable: NEXT_PUBLIC_SANITY_DATASET'
-)
+const envProjectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID
+const envDataset = process.env.NEXT_PUBLIC_SANITY_DATASET
 
-export const projectId = assertValue(
-  process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
-  'Missing environment variable: NEXT_PUBLIC_SANITY_PROJECT_ID'
-)
+/**
+ * True once NEXT_PUBLIC_SANITY_PROJECT_ID and NEXT_PUBLIC_SANITY_DATASET are set.
+ * Until then the site renders built-in placeholder content and the Studio /
+ * contact API report that Sanity isn't connected, instead of failing the build.
+ */
+export const isSanityConfigured = Boolean(envProjectId && envDataset)
 
-function assertValue<T>(v: T | undefined, errorMessage: string): T {
-  if (v === undefined) {
-    throw new Error(errorMessage)
-  }
-
-  return v
+if (!isSanityConfigured && process.env.NODE_ENV !== 'test') {
+  console.warn(
+    '[sanity] NEXT_PUBLIC_SANITY_PROJECT_ID and/or NEXT_PUBLIC_SANITY_DATASET are not set. ' +
+      'Using placeholder content until they are configured.'
+  )
 }
+
+// Placeholder values keep the Sanity clients constructible; they are never queried
+// while isSanityConfigured is false.
+export const projectId = envProjectId || 'placeholder'
+export const dataset = envDataset || 'production'
