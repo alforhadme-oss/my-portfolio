@@ -1,6 +1,6 @@
-﻿import { NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { createClient } from 'next-sanity'
-import { apiVersion, dataset, projectId } from '@/sanity/env'
+import { apiVersion, dataset, isSanityConfigured, projectId } from '@/sanity/env'
 
 const writeClient = createClient({
   projectId,
@@ -11,6 +11,9 @@ const writeClient = createClient({
 })
 
 export async function POST(req: Request) {
+  if (!isSanityConfigured || !process.env.SANITY_API_TOKEN) {
+    return NextResponse.json({ error: 'Contact inbox is not configured yet' }, { status: 503 })
+  }
   try {
     const { name, email, subject, message } = await req.json()
     if (!name || !email || !message) {
