@@ -18,7 +18,7 @@ async function getPortfolioData(): Promise<Record<string, any>> {
     "education": *[_type == "education"] | order(_createdAt asc),
     "achievements": *[_type == "achievement"] | order(_createdAt desc),
     "testimonials": *[_type == "testimonial"] | order(_createdAt desc),
-    "socials": *[_type == "social"] | order(_createdAt asc)
+    "socials": *[_type == "social"] | order(_createdAt asc),
     "blogs": *[_type == "blog"] | order(publishedAt desc) {
     _id,
     title,
