@@ -2,6 +2,7 @@ import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { isSanityConfigured } from '@/sanity/env'
 import { ContactForm } from './ContactForm'
+import BlogSection from './BlogSection'
 export const revalidate = 0;
 
 async function getPortfolioData(): Promise<Record<string, any>> {
@@ -20,13 +21,14 @@ async function getPortfolioData(): Promise<Record<string, any>> {
     "testimonials": *[_type == "testimonial"] | order(_createdAt desc),
     "socials": *[_type == "social"] | order(_createdAt asc),
     "blogs": *[_type == "blog"] | order(publishedAt desc) {
-    _id,
-    title,
-    slug,
-    coverImage,
-    publishedAt,
-    excerpt
-  },
+      _id,
+      title,
+      slug,
+      coverImage,
+      publishedAt,
+      excerpt,
+      body
+    },
   }`
   try {
     return (await client.fetch(query)) ?? {}
@@ -53,6 +55,7 @@ export default async function HomePage() {
             {skills?.length > 0 && <a href="#skills" className="hover:text-cyan-400 transition">Skills</a>}
             {services?.length > 0 && <a href="#services" className="hover:text-cyan-400 transition">Services</a>}
             {education?.length > 0 && <a href="#education" className="hover:text-cyan-400 transition">Education</a>}
+            {blogs?.length > 0 && <a href="#articles" className="hover:text-cyan-400 transition">Articles</a>}
             <a href="#contact" className="hover:text-cyan-400 transition">Contact</a>
           </nav>
           <a
@@ -308,40 +311,10 @@ export default async function HomePage() {
             </div>
           </section>
         )}
-{/* Blog / Articles Section */}
-      {blogs && blogs.length > 0 && (
-        <section id="articles" className="space-y-8">
-          <div className="space-y-2">
-            <h2 className="text-3xl font-bold text-white">Blog & Articles</h2>
-            <p className="text-slate-400">Thoughts, tutorials, and recent writings.</p>
-          </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {blogs.map((blog: any) => (
-              <article
-                key={blog._id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/50 p-6 transition hover:border-slate-700"
-              >
-                <div className="space-y-3">
-                  {blog.publishedAt && (
-                    <p className="text-xs text-slate-400">
-                      {new Date(blog.publishedAt).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                      })}
-                    </p>
-                  )}
-                  <h3 className="text-xl font-semibold text-white">{blog.title}</h3>
-                  {blog.excerpt && (
-                    <p className="text-sm text-slate-400 line-clamp-3">{blog.excerpt}</p>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
+        {/* Blog / Articles Section */}
+        <BlogSection blogs={blogs} />
+
         {/* Contact Section */}
         <section id="contact" className="max-w-2xl mx-auto space-y-6">
           <div className="text-center space-y-2">
