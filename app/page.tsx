@@ -2,8 +2,7 @@ import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { isSanityConfigured } from '@/sanity/env'
 import { ContactForm } from './ContactForm'
-
-export const revalidate = 0
+export const revalidate = 0;
 
 async function getPortfolioData(): Promise<Record<string, any>> {
   // Without Sanity credentials, render the built-in placeholder content.
