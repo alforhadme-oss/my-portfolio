@@ -19,6 +19,14 @@ async function getPortfolioData(): Promise<Record<string, any>> {
     "achievements": *[_type == "achievement"] | order(_createdAt desc),
     "testimonials": *[_type == "testimonial"] | order(_createdAt desc),
     "socials": *[_type == "social"] | order(_createdAt asc)
+    "blogs": *[_type == "blog"] | order(publishedAt desc) {
+    _id,
+    title,
+    slug,
+    coverImage,
+    publishedAt,
+    excerpt
+  },
   }`
   try {
     return (await client.fetch(query)) ?? {}
@@ -30,7 +38,7 @@ async function getPortfolioData(): Promise<Record<string, any>> {
 
 export default async function HomePage() {
   const data = await getPortfolioData()
-  const { profile, stats, projects, skills, services, experience, education, achievements, testimonials, socials } = data
+  const { profile, stats, projects, skills, services, experience, education, achievements, testimonials, socials, blogs } = data
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-cyan-500 selection:text-slate-950">
@@ -300,7 +308,40 @@ export default async function HomePage() {
             </div>
           </section>
         )}
+{/* Blog / Articles Section */}
+      {blogs && blogs.length > 0 && (
+        <section id="articles" className="space-y-8">
+          <div className="space-y-2">
+            <h2 className="text-3xl font-bold text-white">Blog & Articles</h2>
+            <p className="text-slate-400">Thoughts, tutorials, and recent writings.</p>
+          </div>
 
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {blogs.map((blog: any) => (
+              <article
+                key={blog._id}
+                className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/50 p-6 transition hover:border-slate-700"
+              >
+                <div className="space-y-3">
+                  {blog.publishedAt && (
+                    <p className="text-xs text-slate-400">
+                      {new Date(blog.publishedAt).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </p>
+                  )}
+                  <h3 className="text-xl font-semibold text-white">{blog.title}</h3>
+                  {blog.excerpt && (
+                    <p className="text-sm text-slate-400 line-clamp-3">{blog.excerpt}</p>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
         {/* Contact Section */}
         <section id="contact" className="max-w-2xl mx-auto space-y-6">
           <div className="text-center space-y-2">
